@@ -1,0 +1,712 @@
+/* =========================================================
+   Souk Sabores — folha de estilos (somente CSS)
+   Paleta: terracota, oliva, creme e dourado
+   Breakpoints: mobile (até 599px), tablet (600px+), desktop (960px+)
+   Interações sem JavaScript:
+   - menu hambúrguer: checkbox + label
+   - filtros: radio buttons + seletor "~"
+   - carrinho: modal aberto pelo seletor :target
+   ========================================================= */
+
+/* ---------- 1. Variáveis e base ---------- */
+:root {
+  --terracota: #8a3b1f;
+  --terracota-escuro: #6b2c15;
+  --oliva: #2f4a3a;
+  --creme: #fbf5ea;
+  --creme-escuro: #f1e6d0;
+  --dourado: #c9a24a;
+  --texto: #2b2118;
+  --texto-suave: #6f6256;
+  --branco: #ffffff;
+  --sombra: 0 6px 18px rgba(43, 33, 24, 0.12);
+  --raio: 14px;
+  --fonte-titulo: "Cormorant Garamond", Georgia, serif;
+  --fonte-texto: "Lato", Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px; /* o topo fixo não cobre os títulos das seções */
+}
+
+body {
+  margin: 0;
+  font-family: var(--fonte-texto);
+  color: var(--texto);
+  background: var(--creme);
+  line-height: 1.6;
+  overflow-x: hidden; /* nenhuma barra de rolagem horizontal */
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+h1, h2, h3 {
+  font-family: var(--fonte-titulo);
+  line-height: 1.2;
+  margin: 0 0 0.5rem;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+/* Esconde visualmente um elemento, mas mantém acessível (usado nos radios) */
+.menu-check,
+.filtro-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- 2. Botões ---------- */
+.botao {
+  display: inline-block;
+  padding: 0.8rem 1.6rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.botao:hover {
+  transform: translateY(-2px);
+}
+
+.botao-principal {
+  background: var(--terracota);
+  color: var(--branco);
+}
+
+.botao-principal:hover {
+  background: var(--terracota-escuro);
+}
+
+/* ---------- 3. Cabeçalho fixo ---------- */
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--oliva);
+  color: var(--creme);
+}
+
+.logo {
+  font-family: var(--fonte-titulo);
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--creme);
+}
+
+.logo span {
+  color: var(--dourado);
+}
+
+/* Botão hambúrguer (label do checkbox) */
+.menu-toggle {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 28px;
+  height: 20px;
+  cursor: pointer;
+}
+
+.menu-toggle span {
+  display: block;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--creme);
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+/* Quando o checkbox está marcado, o hambúrguer vira um "X" */
+#menu-check:checked ~ .menu-toggle span:nth-child(1) {
+  transform: translateY(8.5px) rotate(45deg);
+}
+
+#menu-check:checked ~ .menu-toggle span:nth-child(2) {
+  opacity: 0;
+}
+
+#menu-check:checked ~ .menu-toggle span:nth-child(3) {
+  transform: translateY(-8.5px) rotate(-45deg);
+}
+
+/* Menu no mobile: fechado por padrão, abre ao marcar o checkbox */
+.menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--oliva);
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s ease;
+}
+
+#menu-check:checked ~ .menu {
+  max-height: 300px;
+}
+
+.menu ul {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 1rem 1rem;
+}
+
+.menu a {
+  display: block;
+  padding: 0.7rem 0;
+  text-decoration: none;
+  color: var(--creme);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.carrinho-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  background: var(--dourado);
+  color: var(--texto);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.contador {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--terracota);
+  color: var(--branco);
+  font-size: 0.8rem;
+}
+
+/* ---------- 4. Hero ---------- */
+.hero {
+  display: grid;
+  gap: 1.5rem;
+  padding: 2rem 1.25rem;
+  align-items: center;
+  background: linear-gradient(135deg, var(--creme) 0%, var(--creme-escuro) 100%);
+}
+
+.selo {
+  display: inline-block;
+  margin: 0 0 0.75rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--dourado);
+  border-radius: 999px;
+  color: var(--terracota);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.hero h1 {
+  font-size: 2.2rem;
+  color: var(--oliva);
+}
+
+.hero-descricao {
+  color: var(--texto-suave);
+  margin: 0 0 1.5rem;
+}
+
+.hero-imagem {
+  margin: 0;
+  border-radius: var(--raio);
+  overflow: hidden;
+  box-shadow: var(--sombra);
+}
+
+.hero-imagem img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+/* ---------- 5. Produtos ---------- */
+.produtos {
+  padding: 2.5rem 1rem;
+}
+
+.secao-cabecalho {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.secao-cabecalho h2 {
+  font-size: 2rem;
+  color: var(--oliva);
+}
+
+.secao-cabecalho p {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.filtro {
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--oliva);
+  border-radius: 999px;
+  color: var(--oliva);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.filtro:hover {
+  background: var(--creme-escuro);
+}
+
+/* Filtro ativo: a label do radio marcado ganha a cor de destaque */
+#f-todos:checked ~ .filtros label[for="f-todos"],
+#f-salgados:checked ~ .filtros label[for="f-salgados"],
+#f-paes:checked ~ .filtros label[for="f-paes"],
+#f-doces:checked ~ .filtros label[for="f-doces"],
+#f-bebidas:checked ~ .filtros label[for="f-bebidas"] {
+  background: var(--oliva);
+  color: var(--creme);
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+.cartao {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  background: var(--branco);
+  border-radius: var(--raio);
+  overflow: hidden;
+  box-shadow: var(--sombra);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cartao:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 26px rgba(43, 33, 24, 0.18);
+}
+
+.cartao figure {
+  margin: 0;
+}
+
+.cartao img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.cartao-corpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 1.1rem 1.2rem 1.3rem;
+}
+
+.cartao-corpo h3 {
+  font-size: 1.45rem;
+  color: var(--oliva);
+}
+
+.cartao-corpo p {
+  flex: 1;
+  margin: 0 0 1rem;
+  color: var(--texto-suave);
+  font-size: 0.95rem;
+}
+
+.cartao-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.preco {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--terracota);
+}
+
+.botao-add {
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  background: var(--oliva);
+  color: var(--creme);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.botao-add:hover {
+  background: var(--terracota);
+}
+
+/* Filtragem por categoria: esconde os cartões que não são da categoria marcada */
+#f-salgados:checked ~ .grade .cartao:not(.cat-salgados),
+#f-paes:checked ~ .grade .cartao:not(.cat-paes),
+#f-doces:checked ~ .grade .cartao:not(.cat-doces),
+#f-bebidas:checked ~ .grade .cartao:not(.cat-bebidas) {
+  display: none;
+}
+
+/* ---------- 6. Sobre ---------- */
+.sobre {
+  padding: 2.5rem 1.25rem;
+  background: var(--oliva);
+  color: var(--creme);
+}
+
+.sobre h2 {
+  font-size: 2rem;
+  color: var(--dourado);
+}
+
+.sobre p {
+  max-width: 62ch;
+}
+
+.destaques {
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem 0 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.destaques li {
+  padding-left: 1.2rem;
+  position: relative;
+}
+
+.destaques li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dourado);
+}
+
+/* ---------- 7. Contato / formulário ---------- */
+.contato {
+  padding: 2.5rem 1.25rem;
+}
+
+.contato h2 {
+  text-align: center;
+  font-size: 2rem;
+  color: var(--oliva);
+}
+
+.formulario {
+  display: grid;
+  gap: 1rem;
+  max-width: 640px;
+  margin: 1.5rem auto 0;
+  padding: 1.5rem;
+  background: var(--branco);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.campo label {
+  font-weight: 700;
+  color: var(--oliva);
+}
+
+.campo input,
+.campo textarea {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid #d8cbb5;
+  border-radius: 10px;
+  background: var(--creme);
+}
+
+/* Campo com foco: outline dourado; campo inválido (:invalid) recebe borda vermelha */
+.campo input:focus,
+.campo textarea:focus {
+  outline: 2px solid var(--dourado);
+  border-color: transparent;
+}
+
+.campo input:user-invalid {
+  border-color: #b3261e;
+}
+
+.formulario .botao {
+  justify-self: start;
+  border: 0;
+  cursor: pointer;
+}
+
+/* ---------- 8. Rodapé ---------- */
+.rodape {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  background: var(--terracota-escuro);
+  color: var(--creme);
+  font-size: 0.9rem;
+}
+
+.rodape p {
+  margin: 0.25rem 0;
+}
+
+/* ---------- 9. Modal do carrinho (aberto por :target) ---------- */
+.modal {
+  display: none; /* escondido por padrão */
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  place-items: center;
+  padding: 1rem;
+}
+
+/* Quando o link #carrinho é clicado, o modal aparece */
+.modal:target {
+  display: grid;
+}
+
+.modal-fundo {
+  position: absolute;
+  inset: 0;
+  background: rgba(43, 33, 24, 0.6);
+}
+
+.modal-caixa {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(480px, 100%);
+  max-height: 85vh;
+  background: var(--creme);
+  border-radius: var(--raio);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+
+.modal-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--creme-escuro);
+}
+
+.modal-topo h2 {
+  margin: 0;
+  font-size: 1.6rem;
+  color: var(--oliva);
+}
+
+.fechar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--creme-escuro);
+  color: var(--texto);
+  font-size: 1.4rem;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.itens-carrinho {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 1.25rem;
+  overflow-y: auto;
+}
+
+.itens-carrinho li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px dashed #d8cbb5;
+}
+
+.quantidade {
+  font-weight: 700;
+  color: var(--oliva);
+}
+
+.modal-rodape {
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--creme-escuro);
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+}
+
+.modal-rodape .botao {
+  display: block;
+  width: 100%;
+  text-align: center;
+}
+
+/* =========================================================
+   10. RESPONSIVO: MEDIA QUERIES
+   ========================================================= */
+
+/* Tablet: 600px ou mais */
+@media (min-width: 600px) {
+  .hero h1 {
+    font-size: 2.8rem;
+  }
+
+  .grade {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+
+  .destaques {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .destaques li {
+    padding-left: 0;
+    padding-top: 1.2rem;
+  }
+
+  .destaques li::before {
+    top: 0;
+    left: 0;
+  }
+
+  .formulario {
+    grid-template-columns: 1fr 1fr;
+    padding: 2rem;
+  }
+
+  .campo-largo,
+  .formulario .botao {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Desktop: 960px ou mais */
+@media (min-width: 960px) {
+  /* Cabeçalho: menu horizontal, sem hambúrguer */
+  .topo {
+    padding: 0.9rem 2.5rem;
+  }
+
+  .menu-toggle {
+    display: none;
+  }
+
+  .menu {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    background: none;
+    flex: 1;
+    margin: 0 2rem;
+  }
+
+  .menu ul {
+    display: flex;
+    justify-content: center;
+    gap: 1.75rem;
+    padding: 0;
+  }
+
+  .menu a {
+    border: 0;
+    padding: 0.25rem 0;
+  }
+
+  /* Hero lado a lado */
+  .hero {
+    grid-template-columns: 1fr 1fr;
+    padding: 4rem 2.5rem;
+    gap: 3rem;
+  }
+
+  .hero h1 {
+    font-size: 3.4rem;
+  }
+
+  /* Cardápio em três colunas */
+  .produtos,
+  .sobre,
+  .contato {
+    padding: 4rem 2.5rem;
+  }
+
+  .grade {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .rodape {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 2.5rem;
+    text-align: left;
+  }
+
+  .rodape p {
+    margin: 0;
+  }
+}
